@@ -1,0 +1,142 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    int studentCount    = ViewBag.StudentCount    ?? 0;
+    int courseCount     = ViewBag.CourseCount     ?? 0;
+    int enrollmentCount = ViewBag.EnrollmentCount ?? 0;
+    int recordTypeCount = ViewBag.RecordTypeCount ?? 0;
+}
+
+<!-- Hero -->
+<div class="card mb-4" style="background: linear-gradient(135deg, #1a56db 0%, #0f172a 100%); color:white;">
+    <div class="card-body py-5 px-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="fw-bold mb-2" style="font-size:2rem;">
+                    <i class="bi bi-mortarboard-fill me-3"></i>Course Management System
+                </h1>
+                <p class="mb-4 opacity-75">
+                    Manage students, courses, enrollments, and dynamic record types — all in one place.
+                </p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a asp-controller="Students" asp-action="Create" class="btn btn-light text-primary fw-semibold">
+                        <i class="bi bi-person-plus me-1"></i>Add Student
+                    </a>
+                    <a asp-controller="Courses" asp-action="Create" class="btn btn-outline-light fw-semibold">
+                        <i class="bi bi-plus-circle me-1"></i>Add Course
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-end d-none d-md-block">
+                <i class="bi bi-building-fill-gear" style="font-size:7rem;opacity:.15;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body py-4">
+                <div class="mb-2" style="font-size:2.5rem;color:#1a56db;">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <h2 class="fw-bold mb-0">@studentCount</h2>
+                <small class="text-muted">Students</small>
+            </div>
+            <div class="card-footer bg-transparent border-0 pb-3">
+                <a asp-controller="Students" asp-action="Index" class="btn btn-sm btn-outline-primary w-100">
+                    View All
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body py-4">
+                <div class="mb-2" style="font-size:2.5rem;color:#7c3aed;">
+                    <i class="bi bi-book-fill"></i>
+                </div>
+                <h2 class="fw-bold mb-0">@courseCount</h2>
+                <small class="text-muted">Courses</small>
+            </div>
+            <div class="card-footer bg-transparent border-0 pb-3">
+                <a asp-controller="Courses" asp-action="Index" class="btn btn-sm btn-outline-primary w-100">
+                    View All
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body py-4">
+                <div class="mb-2" style="font-size:2.5rem;color:#059669;">
+                    <i class="bi bi-journal-check"></i>
+                </div>
+                <h2 class="fw-bold mb-0">@enrollmentCount</h2>
+                <small class="text-muted">Enrollments</small>
+            </div>
+            <div class="card-footer bg-transparent border-0 pb-3">
+                <a asp-controller="Enrollments" asp-action="Index" class="btn btn-sm btn-outline-primary w-100">
+                    View All
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body py-4">
+                <div class="mb-2" style="font-size:2.5rem;color:#d97706;">
+                    <i class="bi bi-layers-fill"></i>
+                </div>
+                <h2 class="fw-bold mb-0">@recordTypeCount</h2>
+                <small class="text-muted">Record Types</small>
+            </div>
+            <div class="card-footer bg-transparent border-0 pb-3">
+                <a asp-controller="Admin" asp-action="RecordTypes" class="btn btn-sm btn-outline-primary w-100">
+                    Manage
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick links -->
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title fw-bold"><i class="bi bi-people text-primary me-2"></i>Students</h5>
+                <p class="card-text text-muted small">Add, edit, and manage student profiles. View each student's enrolled courses and grades.</p>
+            </div>
+            <div class="card-footer bg-transparent d-flex gap-2">
+                <a asp-controller="Students" asp-action="Index"  class="btn btn-sm btn-primary">List</a>
+                <a asp-controller="Students" asp-action="Create" class="btn btn-sm btn-outline-secondary">+ New</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title fw-bold"><i class="bi bi-book text-purple me-2" style="color:#7c3aed"></i>Courses</h5>
+                <p class="card-text text-muted small">Create and manage courses. View enrolled students, set instructors and capacity.</p>
+            </div>
+            <div class="card-footer bg-transparent d-flex gap-2">
+                <a asp-controller="Courses" asp-action="Index"  class="btn btn-sm btn-primary">List</a>
+                <a asp-controller="Courses" asp-action="Create" class="btn btn-sm btn-outline-secondary">+ New</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title fw-bold"><i class="bi bi-layers text-warning me-2"></i>Admin Panel</h5>
+                <p class="card-text text-muted small">Define custom record types and fields at runtime. Build dynamic forms without touching the database schema.</p>
+            </div>
+            <div class="card-footer bg-transparent d-flex gap-2">
+                <a asp-controller="Admin"   asp-action="RecordTypes" class="btn btn-sm btn-primary">Record Types</a>
+                <a asp-controller="Records" asp-action="Index"       class="btn btn-sm btn-outline-secondary">Records</a>
+            </div>
+        </div>
+    </div>
+</div>

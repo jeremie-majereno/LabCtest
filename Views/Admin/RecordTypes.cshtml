@@ -1,0 +1,93 @@
+@model List<CourseManagement.Models.RecordType>
+@{
+    ViewData["Title"] = "Admin — Record Types";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-layers-fill text-warning me-2"></i>Record Types
+        </h2>
+        <small class="text-muted">Define custom data structures dynamically</small>
+    </div>
+    <a asp-action="CreateRecordType" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>New Record Type
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-layers text-muted" style="font-size:3rem;"></i>
+            <h5 class="mt-3 text-muted">No record types defined yet</h5>
+            <p class="text-muted small">Create a record type like "Event", "Asset", or "Report" then add custom fields to it.</p>
+            <a asp-action="CreateRecordType" class="btn btn-primary mt-2">Create First Record Type</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var rt in Model)
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">
+                            <i class="bi bi-table me-2 text-warning"></i>@rt.Name
+                        </span>
+                        <span class="badge bg-light text-muted border">@rt.Fields.Count fields</span>
+                    </div>
+                    <div class="card-body">
+                        @if (!string.IsNullOrEmpty(rt.Description))
+                        {
+                            <p class="text-muted small">@rt.Description</p>
+                        }
+                        <div class="small mb-2">
+                            <i class="bi bi-database me-1 text-muted"></i>
+                            <strong>@rt.Records.Count</strong> record(s) stored
+                        </div>
+                        @if (rt.Fields.Any())
+                        {
+                            <div class="d-flex flex-wrap gap-1">
+                                @foreach (var f in rt.Fields.Take(4))
+                                {
+                                    <span class="badge bg-light text-dark border" style="font-size:.7rem;">
+                                        @f.FieldName
+                                        <span class="text-muted">(@f.FieldDataType)</span>
+                                    </span>
+                                }
+                                @if (rt.Fields.Count > 4)
+                                {
+                                    <span class="badge bg-light text-muted border">+@(rt.Fields.Count - 4) more</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div class="card-footer bg-transparent d-flex gap-2 flex-wrap">
+                        <a asp-action="ManageFields" asp-route-id="@rt.Id"
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-list-ul me-1"></i>Fields
+                        </a>
+                        <a asp-controller="Records" asp-action="List" asp-route-id="@rt.Id"
+                           class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-database me-1"></i>Records
+                        </a>
+                        <a asp-action="EditRecordType" asp-route-id="@rt.Id"
+                           class="btn btn-sm btn-outline-warning ms-auto">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form asp-action="DeleteRecordType" method="post" class="d-inline"
+                              onsubmit="return confirm('Delete this record type?')">
+                            <input type="hidden" name="id" value="@rt.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

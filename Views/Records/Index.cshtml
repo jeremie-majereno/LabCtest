@@ -1,0 +1,81 @@
+@model List<CourseManagement.Models.RecordType>
+@{
+    ViewData["Title"] = "Dynamic Records";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-database-fill text-info me-2"></i>Dynamic Records
+        </h2>
+        <small class="text-muted">All dynamically-defined record types</small>
+    </div>
+    <a asp-controller="Admin" asp-action="RecordTypes" class="btn btn-outline-secondary">
+        <i class="bi bi-gear me-1"></i>Manage Types
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-database text-muted" style="font-size:3rem;"></i>
+            <h5 class="mt-3 text-muted">No record types defined yet</h5>
+            <a asp-controller="Admin" asp-action="CreateRecordType" class="btn btn-primary mt-2">
+                Create a Record Type
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var rt in Model)
+        {
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="fw-bold mb-0">@rt.Name</h5>
+                                <small class="text-muted">@rt.Fields.Count() field(s)</small>
+                            </div>
+                            <span class="badge" style="background:#dbeafe;color:#1d4ed8;">
+                                @rt.Records.Count() records
+                            </span>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(rt.Description))
+                        {
+                            <p class="text-muted small">@rt.Description</p>
+                        }
+
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            @foreach (var f in rt.Fields.Take(3))
+                            {
+                                <span class="badge bg-light text-muted border" style="font-size:.7rem;">
+                                    @f.FieldName
+                                </span>
+                            }
+                            @if (rt.Fields.Count() > 3)
+                            {
+                                <span class="badge bg-light text-muted border">+@(rt.Fields.Count() - 3) more</span>
+                            }
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <a asp-action="List" asp-route-id="@rt.Id"
+                               class="btn btn-sm btn-outline-info">
+                                <i class="bi bi-list-ul me-1"></i>View All
+                            </a>
+                            <a asp-action="Create" asp-route-id="@rt.Id"
+                               class="btn btn-sm btn-primary">
+                                <i class="bi bi-plus me-1"></i>Add Record
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

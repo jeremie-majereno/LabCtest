@@ -1,0 +1,38 @@
+@model CourseManagement.ViewModels.CourseDetailsViewModel
+@{
+    ViewData["Title"] = "Delete Course";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <i class="bi bi-exclamation-triangle me-2"></i>Confirm Deletion
+            </div>
+            <div class="card-body">
+                <p class="mb-1">You are about to permanently delete:</p>
+                <h4 class="fw-bold text-danger">@Model.Title</h4>
+                <p class="text-muted"><span class="badge bg-secondary me-1">@Model.Code</span>@(Model.Instructor ?? "")</p>
+
+                @if (Model.EnrolledStudents.Any())
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        This course has <strong>@Model.EnrollmentCount enrollment(s)</strong> that will also be deleted.
+                    </div>
+                }
+
+                <p class="text-muted small">This action cannot be undone.</p>
+            </div>
+            <div class="card-footer d-flex gap-2">
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i>Yes, Delete
+                    </button>
+                </form>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </div>
+    </div>
+</div>

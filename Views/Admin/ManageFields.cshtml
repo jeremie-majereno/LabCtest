@@ -1,0 +1,149 @@
+@model CourseManagement.Models.RecordType
+@{
+    ViewData["Title"] = $"Fields — {Model.Name}";
+    var newField = ViewBag.NewField as CourseManagement.ViewModels.RecordTypeFieldViewModel;
+}
+
+<div class="d-flex align-items-center mb-4">
+    <a asp-action="RecordTypes" class="btn btn-sm btn-outline-secondary me-3">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-list-columns text-warning me-2"></i>@Model.Name — Fields
+        </h2>
+        <small class="text-muted">Define the structure of this record type</small>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Existing fields -->
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header fw-semibold d-flex justify-content-between">
+                <span><i class="bi bi-layout-three-columns me-2"></i>Current Fields</span>
+                <span class="badge bg-primary rounded-pill">@Model.Fields.Count()</span>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.Fields.Any())
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-layout-wtf" style="font-size:2rem;"></i>
+                        <p class="mt-2 small">No fields yet. Add fields using the form →</p>
+                    </div>
+                }
+                else
+                {
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Field Name</th>
+                                <th>Type</th>
+                                <th>Required</th>
+                                <th class="text-end pe-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var f in Model.Fields)
+                            {
+                                <tr>
+                                    <td class="text-muted small">@f.DisplayOrder</td>
+                                    <td class="fw-semibold">@f.FieldName</td>
+                                    <td>
+                                        @{
+                                            var (typeClass, typeIcon) = f.FieldDataType switch {
+                                                "int"  => ("bg-blue-100 text-blue-700",  "bi-123"),
+                                                "date" => ("bg-green-100 text-green-700", "bi-calendar"),
+                                                "bool" => ("bg-yellow-100 text-yellow-700", "bi-toggle-on"),
+                                                _      => ("bg-gray-100 text-gray-700",  "bi-fonts")
+                                            };
+                                        }
+                                        <span class="badge bg-light text-dark border">
+                                            <i class="bi @typeIcon me-1"></i>@f.FieldDataType
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (f.IsRequired)
+                                        {
+                                            <span class="text-danger fw-semibold small">
+                                                <i class="bi bi-asterisk"></i> Yes
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">No</span>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-3">
+                                        <form asp-action="DeleteField" method="post" class="d-inline"
+                                              onsubmit="return confirm('Delete field \'@f.FieldName\'?')">
+                                            <input type="hidden" name="fieldId" value="@f.Id" />
+                                            <input type="hidden" name="recordTypeId" value="@Model.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+
+        <!-- Links to use records -->
+        <div class="mt-3 d-flex gap-2">
+            <a asp-controller="Records" asp-action="List" asp-route-id="@Model.Id"
+               class="btn btn-outline-primary">
+                <i class="bi bi-database me-1"></i>View Records for @Model.Name
+            </a>
+            <a asp-controller="Records" asp-action="Create" asp-route-id="@Model.Id"
+               class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i>Add Record
+            </a>
+        </div>
+    </div>
+
+    <!-- Add field form -->
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header fw-semibold" style="background:#f1f5f9;">
+                <i class="bi bi-plus-circle text-primary me-2"></i>Add a New Field
+            </div>
+            <div class="card-body">
+                <form asp-action="AddField" method="post">
+                    <input type="hidden" name="RecordTypeId" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Field Name <span class="text-danger">*</span></label>
+                        <input name="FieldName" class="form-control" placeholder="e.g. Title, Date, Price" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Data Type</label>
+                        <select name="FieldDataType" class="form-select">
+                            <option value="string">string — Text</option>
+                            <option value="int">int — Number</option>
+                            <option value="date">date — Date</option>
+                            <option value="bool">bool — Yes/No</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Display Order</label>
+                        <input name="DisplayOrder" type="number" class="form-control"
+                               value="@(Model.Fields.Any() ? Model.Fields.Max(f => f.DisplayOrder) + 1 : 0)" />
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input name="IsRequired" type="checkbox" class="form-check-input" value="true" id="reqCheck" />
+                        <label class="form-check-label" for="reqCheck">Required field</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-circle me-1"></i>Add Field
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

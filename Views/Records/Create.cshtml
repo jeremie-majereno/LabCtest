@@ -1,0 +1,86 @@
+@model CourseManagement.ViewModels.DynamicRecordViewModel
+@{
+    ViewData["Title"] = $"New {Model.RecordTypeName}";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="d-flex align-items-center mb-3">
+            <a asp-action="List" asp-route-id="@Model.RecordTypeId"
+               class="btn btn-sm btn-outline-secondary me-3">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <h2 class="fw-bold mb-0">New @Model.RecordTypeName</h2>
+        </div>
+
+        <div class="card">
+            <div class="card-header" style="background:#0891b2;color:white;">
+                <i class="bi bi-plus-circle me-2"></i>Fill in the fields below
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    <input type="hidden" asp-for="RecordTypeId" />
+                    <input type="hidden" asp-for="RecordTypeName" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    @for (int i = 0; i < Model.FieldValues.Count; i++)
+                    {
+                        <input type="hidden" asp-for="FieldValues[i].FieldId" />
+                        <input type="hidden" asp-for="FieldValues[i].FieldName" />
+                        <input type="hidden" asp-for="FieldValues[i].FieldDataType" />
+                        <input type="hidden" asp-for="FieldValues[i].IsRequired" />
+                        <input type="hidden" asp-for="FieldValues[i].DisplayOrder" />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                @Model.FieldValues[i].FieldName
+                                @if (Model.FieldValues[i].IsRequired)
+                                {
+                                    <span class="text-danger ms-1">*</span>
+                                }
+                                <small class="text-muted fw-normal ms-1">(@Model.FieldValues[i].FieldDataType)</small>
+                            </label>
+
+                            @switch (Model.FieldValues[i].FieldDataType)
+                            {
+                                case "bool":
+                                    <div class="form-check form-switch">
+                                        <input asp-for="FieldValues[i].Value"
+                                               type="checkbox" class="form-check-input"
+                                               role="switch" value="true" />
+                                        <label class="form-check-label text-muted">Yes</label>
+                                    </div>
+                                    break;
+
+                                case "date":
+                                    <input asp-for="FieldValues[i].Value"
+                                           type="date" class="form-control" />
+                                    break;
+
+                                case "int":
+                                    <input asp-for="FieldValues[i].Value"
+                                           type="number" class="form-control" />
+                                    break;
+
+                                default:
+                                    <input asp-for="FieldValues[i].Value"
+                                           type="text" class="form-control" />
+                                    break;
+                            }
+                        </div>
+                    }
+
+                    <hr class="my-4" />
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-save me-1"></i>Save Record
+                        </button>
+                        <a asp-action="List" asp-route-id="@Model.RecordTypeId"
+                           class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

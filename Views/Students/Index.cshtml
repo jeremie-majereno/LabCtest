@@ -1,0 +1,139 @@
+@model CourseManagement.ViewModels.StudentListViewModel
+@{
+    ViewData["Title"] = "Students";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0"><i class="bi bi-people-fill text-primary me-2"></i>Students</h2>
+        <small class="text-muted">@Model.TotalCount student(s) total</small>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-person-plus me-1"></i>Add Student
+    </a>
+</div>
+
+<!-- Search & Sort -->
+<form method="get" class="card mb-4">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label text-muted small fw-semibold">SEARCH</label>
+                <input type="text" name="search" value="@Model.Search"
+                       class="form-control" placeholder="Name or email..." />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-muted small fw-semibold">SORT BY</label>
+                <select name="sortBy" class="form-select">
+                    <option value="">Default</option>
+                    <option value="name_asc"  selected="@(Model.SortBy == "name_asc")">Name A→Z</option>
+                    <option value="name_desc" selected="@(Model.SortBy == "name_desc")">Name Z→A</option>
+                    <option value="email"     selected="@(Model.SortBy == "email")">Email</option>
+                    <option value="date_desc" selected="@(Model.SortBy == "date_desc")">Newest first</option>
+                    <option value="date_asc"  selected="@(Model.SortBy == "date_asc")">Oldest first</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-search me-1"></i>Filter
+                </button>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.Search) || !string.IsNullOrEmpty(Model.SortBy))
+            {
+                <div class="col-md-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-x me-1"></i>Clear
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</form>
+
+@if (!Model.Students.Any())
+{
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-people text-muted" style="font-size:3rem;"></i>
+            <h5 class="mt-3 text-muted">No students found</h5>
+            <a asp-action="Create" class="btn btn-primary mt-2">Add the first student</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Enrolled On</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Students)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@s.LastName, @s.FirstName</td>
+                            <td class="text-muted">@s.Email</td>
+                            <td class="text-muted">@(s.Phone ?? "—")</td>
+                            <td class="text-muted small">@s.EnrolledAt.ToString("MMM dd, yyyy")</td>
+                            <td class="text-end pe-3">
+                                <a asp-action="Details" asp-route-id="@s.Id"
+                                   class="btn btn-sm btn-outline-info me-1" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@s.Id"
+                                   class="btn btn-sm btn-outline-warning me-1" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@s.Id"
+                                   class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @* Pagination *@
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-3">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-search="@Model.Search"
+                       asp-route-sortBy="@Model.SortBy"
+                       asp-route-page="@(Model.CurrentPage - 1)">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-sortBy="@Model.SortBy"
+                           asp-route-page="@i">@i</a>
+                    </li>
+                }
+                <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-search="@Model.Search"
+                       asp-route-sortBy="@Model.SortBy"
+                       asp-route-page="@(Model.CurrentPage + 1)">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    }
+}

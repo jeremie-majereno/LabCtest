@@ -1,0 +1,112 @@
+@model CourseManagement.Models.RecordType
+@{
+    ViewData["Title"] = $"{Model.Name} Records";
+    var fields = Model.Fields.OrderBy(f => f.DisplayOrder).ToList();
+}
+
+<div class="d-flex align-items-center mb-4">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary me-3">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div class="flex-grow-1">
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-database me-2 text-info"></i>@Model.Name Records
+        </h2>
+        <small class="text-muted">@Model.Records.Count() record(s) total</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="ExportJson" asp-route-id="@Model.Id"
+           class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-filetype-json me-1"></i>JSON
+        </a>
+        <a asp-action="ExportCsv" asp-route-id="@Model.Id"
+           class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-filetype-csv me-1"></i>CSV
+        </a>
+        <a asp-action="Create" asp-route-id="@Model.Id" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Add @Model.Name
+        </a>
+    </div>
+</div>
+
+@if (!Model.Records.Any())
+{
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-inbox text-muted" style="font-size:3rem;"></i>
+            <h5 class="mt-3 text-muted">No @Model.Name records yet</h5>
+            <a asp-action="Create" asp-route-id="@Model.Id" class="btn btn-primary mt-2">
+                Add the first @Model.Name
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        @foreach (var f in fields)
+                        {
+                            <th>@f.FieldName</th>
+                        }
+                        <th>Created</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in Model.Records.OrderByDescending(r => r.CreatedAt))
+                    {
+                        <tr>
+                            <td class="text-muted small">#@record.Id</td>
+                            @foreach (var f in fields)
+                            {
+                                var val = record.FieldValues
+                                    .FirstOrDefault(fv => fv.RecordTypeFieldId == f.Id)?.Value;
+
+                                <td>
+                                    @if (f.FieldDataType == "bool")
+                                    {
+                                        if (val == "true")
+                                        {
+                                            <i class="bi bi-check-circle text-success"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-x-circle text-muted"></i>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span>@(string.IsNullOrEmpty(val) ? "—" : val)</span>
+                                    }
+                                </td>
+                            }
+                            <td class="text-muted small">@record.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            <td class="text-end pe-3">
+                                <a asp-action="Details" asp-route-id="@record.Id"
+                                   class="btn btn-sm btn-outline-info me-1">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@record.Id"
+                                   class="btn btn-sm btn-outline-warning me-1">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@record.Id"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Delete this record?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
